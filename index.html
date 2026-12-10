@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
-  <title>CardSpend OS — Master Spend Optimization & Card Decision Dashboard</title>
+  <title>CardSpend OS — Spend Optimization &amp; Bill Payment Tracker</title>
   <style>
     /* =========================================================================
        1. DESIGN TOKENS & THEME VARIABLES (ZERO EXTERNAL DEPENDENCIES)
@@ -12,7 +12,7 @@
       --bg-page: #f8fafc;
       --bg-surface: #ffffff;
       --bg-subtle: #f1f5f9;
-      --bg-header: rgba(255, 255, 255, 0.92);
+      --bg-header: rgba(255, 255, 255, 0.94);
       --border-color: #e2e8f0;
       --border-strong: #cbd5e1;
       --text-primary: #0f172a;
@@ -30,6 +30,7 @@
       --amber-border: rgba(245, 158, 11, 0.3);
       --rose: #e11d48;
       --rose-soft: rgba(244, 63, 94, 0.12);
+      --rose-border: rgba(244, 63, 94, 0.3);
       --sky: #0284c7;
       --sky-soft: rgba(14, 165, 233, 0.12);
       --purple: #7c3aed;
@@ -46,7 +47,7 @@
       --bg-page: #070b14;
       --bg-surface: #0f172a;
       --bg-subtle: #151e32;
-      --bg-header: rgba(12, 18, 32, 0.92);
+      --bg-header: rgba(12, 18, 32, 0.94);
       --border-color: #1e293b;
       --border-strong: #334155;
       --text-primary: #f1f5f9;
@@ -64,6 +65,7 @@
       --amber-border: rgba(245, 158, 11, 0.32);
       --rose: #fb7185;
       --rose-soft: rgba(244, 63, 94, 0.14);
+      --rose-border: rgba(244, 63, 94, 0.32);
       --sky: #38bdf8;
       --sky-soft: rgba(14, 165, 233, 0.14);
       --purple: #a78bfa;
@@ -111,7 +113,7 @@
 
     .container {
       width: 100%;
-      max-width: 1280px;
+      max-width: 1320px;
       margin: 0 auto;
       padding-left: 14px;
       padding-right: 14px;
@@ -125,7 +127,7 @@
     }
 
     /* =========================================================================
-       3. STICKY HEADER & NAVIGATION
+       3. STICKY HEADER & 4-TAB NAVIGATION
        ========================================================================= */
     .site-header {
       position: sticky;
@@ -228,6 +230,17 @@
       color: #ffffff;
     }
 
+    .btn-danger-soft {
+      background: var(--rose-soft);
+      border-color: var(--rose-border);
+      color: var(--rose);
+    }
+
+    .btn-danger-soft:hover {
+      background: var(--rose);
+      color: #ffffff;
+    }
+
     .hide-xs {
       display: none;
     }
@@ -236,7 +249,7 @@
       .hide-xs { display: inline; }
     }
 
-    /* Search & Desktop Tabs Row */
+    /* Search & 4-Tab Row */
     .header-controls {
       margin-top: 10px;
       display: flex;
@@ -244,7 +257,7 @@
       gap: 10px;
     }
 
-    @media (min-width: 768px) {
+    @media (min-width: 960px) {
       .header-controls {
         flex-direction: row;
         align-items: center;
@@ -310,7 +323,7 @@
 
     .nav-tabs {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       background: var(--bg-subtle);
       padding: 4px;
       border-radius: 11px;
@@ -320,9 +333,9 @@
     }
 
     .nav-tab-btn {
-      padding: 8px 10px;
+      padding: 8px 8px;
       border-radius: 8px;
-      font-size: 0.75rem;
+      font-size: 0.72rem;
       font-weight: 700;
       color: var(--text-muted);
       text-align: center;
@@ -330,10 +343,28 @@
       transition: all 0.15s ease;
     }
 
+    @media (min-width: 640px) {
+      .nav-tab-btn {
+        padding: 8px 12px;
+        font-size: 0.75rem;
+      }
+    }
+
     .nav-tab-btn.active {
       background: var(--accent);
       color: #ffffff;
       box-shadow: var(--shadow-sm);
+    }
+
+    .nav-badge-count {
+      display: inline-block;
+      margin-left: 4px;
+      padding: 1px 5px;
+      border-radius: 9999px;
+      font-size: 0.65rem;
+      background: var(--rose);
+      color: #ffffff;
+      font-weight: 800;
     }
 
     /* =========================================================================
@@ -674,7 +705,7 @@
     }
 
     /* =========================================================================
-       6. CARD EXPLORER SPECIFIC STYLES
+       6. CARD EXPLORER & KPI GRID
        ========================================================================= */
     .kpi-grid {
       display: grid;
@@ -772,7 +803,151 @@
     .icon-no { color: var(--rose); font-weight: 800; }
 
     /* =========================================================================
-       7. TRACKERS & SIMULATOR STYLES
+       7. BILL PAYMENTS & DUE TRACKER TAB (TABLE + MOBILE CARDS)
+       ========================================================================= */
+    .bill-table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .bill-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 960px;
+      font-size: 0.78rem;
+    }
+
+    .bill-table th {
+      text-align: left;
+      padding: 11px 12px;
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      font-size: 0.68rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      border-bottom: 1px solid var(--border-color);
+      white-space: nowrap;
+    }
+
+    .bill-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border-color);
+      vertical-align: middle;
+    }
+
+    .bill-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .bill-table tr.row-paid {
+      background: rgba(16, 185, 129, 0.04);
+    }
+
+    .bill-table tr.row-unpaid {
+      background: rgba(244, 63, 94, 0.04);
+    }
+
+    .bill-input-amt {
+      width: 115px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-align: right;
+      outline: none;
+    }
+
+    .bill-input-amt:focus {
+      border-color: var(--accent);
+      background: var(--bg-surface);
+    }
+
+    .bill-input-date {
+      padding: 5px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      font-size: 0.76rem;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .bill-input-date:focus {
+      border-color: var(--accent);
+      background: var(--bg-surface);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 9px;
+      border-radius: 9999px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+    }
+
+    .status-paid {
+      background: var(--emerald-soft);
+      color: var(--emerald);
+      border: 1px solid var(--emerald-border);
+    }
+
+    .status-unpaid {
+      background: var(--rose-soft);
+      color: var(--rose);
+      border: 1px solid var(--rose-border);
+    }
+
+    .status-nodue {
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      border: 1px solid var(--border-color);
+    }
+
+    .btn-mini {
+      padding: 5px 9px;
+      border-radius: 7px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      border: 1px solid var(--border-color);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .btn-mini:hover {
+      border-color: var(--accent);
+      color: var(--text-primary);
+    }
+
+    .btn-mini.pay-toggle-paid {
+      background: var(--emerald);
+      border-color: var(--emerald);
+      color: #ffffff;
+    }
+
+    .btn-mini.pay-toggle-unpaid {
+      background: var(--rose-soft);
+      border-color: var(--rose-border);
+      color: var(--rose);
+    }
+
+    /* =========================================================================
+       8. TRACKERS & SIMULATOR STYLES
        ========================================================================= */
     .tracker-grid {
       display: grid;
@@ -926,7 +1101,7 @@
     }
 
     /* =========================================================================
-       8. EMPTY STATE, TOAST & MOBILE BOTTOM NAV
+       9. EMPTY STATE, TOAST & MOBILE BOTTOM NAV
        ========================================================================= */
     .empty-box {
       text-align: center;
@@ -979,8 +1154,8 @@
       -webkit-backdrop-filter: blur(12px);
       border-top: 1px solid var(--border-color);
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      padding: 6px 8px;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 6px 4px;
     }
 
     @media (min-width: 640px) {
@@ -995,8 +1170,8 @@
       align-items: center;
       justify-content: center;
       gap: 2px;
-      padding: 4px;
-      font-size: 0.68rem;
+      padding: 4px 2px;
+      font-size: 0.64rem;
       font-weight: 600;
       color: var(--text-muted);
     }
@@ -1024,7 +1199,7 @@
           </div>
           <div>
             <div class="brand-title">CardSpend <span>OS</span></div>
-            <div class="brand-sub">Instant Merchant Routing &amp; SmartBuy Cap Engine</div>
+            <div class="brand-sub">Spend Optimization, Bill Due Tracker &amp; SmartBuy Engine</div>
           </div>
         </div>
 
@@ -1047,14 +1222,15 @@
             <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
           </svg>
           <input id="globalSearchInput" type="search" class="search-input"
-            placeholder="Search merchant, card, scenario (e.g., Dominos, Westin, Marriott, 2k airline, LPG, EV)..." />
+            placeholder="Search merchant, card, bill status (e.g., Dominos, Marriott, Horizon, 2k airline, LPG)..." />
           <button type="button" id="clearSearchBtn" class="clear-search-btn hidden" data-action="clear-search" aria-label="Clear search">✕</button>
         </div>
 
         <nav class="nav-tabs" aria-label="Primary Sections">
-          <button type="button" class="nav-tab-btn active" data-tab="usecases">Use-Case Lookup (22)</button>
-          <button type="button" class="nav-tab-btn" data-tab="cards">Card Explorer (18)</button>
-          <button type="button" class="nav-tab-btn" data-tab="calculator">Trackers &amp; Simulator</button>
+          <button type="button" class="nav-tab-btn active" data-tab="usecases">Use-Case Lookup</button>
+          <button type="button" class="nav-tab-btn" data-tab="bills">Bill Payments <span id="unpaidNavBadge" class="nav-badge-count hidden">0</span></button>
+          <button type="button" class="nav-tab-btn" data-tab="cards">Card Explorer</button>
+          <button type="button" class="nav-tab-btn" data-tab="calculator">Trackers &amp; Sim</button>
         </nav>
       </div>
     </div>
@@ -1111,7 +1287,81 @@
     </section>
 
     <!-- =========================================================
-         VIEW 2: CARD EXPLORER (ALL 18 CARDS + OPENING/ANNIV DATES)
+         VIEW 2: BILL PAYMENTS & STATEMENT DUE TRACKER
+         ========================================================= -->
+    <section id="view-bills" class="hidden">
+      <div class="waterfall-banner">
+        <div>
+          <span class="badge-pill badge-accent">AUTO-RESET ENGINE</span>
+          <span style="margin-left:6px;font-weight:600;">Statement Day is fixed • Default Due Date = Statement Date + 20 days (editable) • Auto-resets to ₹0 once Due Date passes!</span>
+        </div>
+        <span id="billTodayDateText" style="font-weight:700;color:var(--accent);">Today: —</span>
+      </div>
+
+      <!-- Summary KPI Strip -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <span class="kpi-label">Total Unpaid Balance</span>
+          <span id="kpiUnpaidTotal" class="kpi-value" style="color:var(--rose);">₹0.00</span>
+          <span id="kpiUnpaidCount" class="kpi-sub">0 cards pending payment</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Paid This Cycle</span>
+          <span id="kpiPaidTotal" class="kpi-value" style="color:var(--emerald);">₹0.00</span>
+          <span id="kpiPaidCount" class="kpi-sub">0 bills settled</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Next Urgent Due Date</span>
+          <span id="kpiNextDueCard" class="kpi-value" style="color:var(--amber);">All Clear</span>
+          <span id="kpiNextDueDate" class="kpi-sub">No unpaid dues active</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Next Statement Generating</span>
+          <span id="kpiNextStmtCard" class="kpi-value">—</span>
+          <span id="kpiNextStmtDate" class="kpi-sub">—</span>
+        </div>
+      </div>
+
+      <!-- Toolbar: Filter & Bulk Actions -->
+      <div class="explorer-toolbar">
+        <div class="tier-group">
+          <button type="button" class="cat-pill active" data-bill-filter="ALL">All Cards (16)</button>
+          <button type="button" class="cat-pill" data-bill-filter="UNPAID">Unpaid Due Only</button>
+          <button type="button" class="cat-pill" data-bill-filter="PAID">Paid Only</button>
+          <button type="button" class="cat-pill" data-bill-filter="NODUE">Zero / No Due</button>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;">
+          <button type="button" id="sortBillsBtn" class="btn-action" data-action="toggle-bill-sort">
+            <span>📅 Sort: Sheet Order</span>
+          </button>
+          <button type="button" class="btn-action btn-danger-soft" data-action="reset-all-bills">
+            <span>🔄 Reset All Bills</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Bill Payment Table -->
+      <div class="bill-table-wrap">
+        <table class="bill-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Provider &amp; Variant</th>
+              <th>Fixed Stmt Day</th>
+              <th>Next Stmt Date</th>
+              <th>Current Month DUE (₹)</th>
+              <th>Due Date (Stmt + 20d)</th>
+              <th>Status</th>
+              <th>Quick Actions</th>
+            </tr>
+          </thead>
+          <tbody id="billTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         VIEW 3: CARD EXPLORER (ALL 18 CARDS + OPENING/ANNIV DATES)
          ========================================================= -->
     <section id="view-cards" class="hidden">
       <div class="kpi-grid">
@@ -1154,7 +1404,7 @@
     </section>
 
     <!-- =========================================================
-         VIEW 3: TRACKERS & SIMULATOR (PERSISTENT LOCALSTORAGE)
+         VIEW 4: TRACKERS & SIMULATOR (PERSISTENT LOCALSTORAGE)
          ========================================================= -->
     <section id="view-calculator" class="hidden">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;">
@@ -1366,19 +1616,23 @@
 
   </main>
 
-  <!-- Mobile Bottom Navigation -->
+  <!-- Mobile Bottom Navigation (4 Tabs) -->
   <nav class="mobile-bottom-nav" aria-label="Mobile Navigation">
     <button type="button" class="mob-nav-btn active" data-tab="usecases">
       <span>🔍</span>
-      <span>Lookup (22)</span>
+      <span>Lookup</span>
+    </button>
+    <button type="button" class="mob-nav-btn" data-tab="bills">
+      <span>🧾</span>
+      <span>Bills</span>
     </button>
     <button type="button" class="mob-nav-btn" data-tab="cards">
       <span>💳</span>
-      <span>Cards (18)</span>
+      <span>Cards</span>
     </button>
     <button type="button" class="mob-nav-btn" data-tab="calculator">
       <span>📊</span>
-      <span>Trackers &amp; Sim</span>
+      <span>Trackers</span>
     </button>
   </nav>
 
@@ -1892,21 +2146,21 @@
         {
           name: "Axis Horizon",
           provider: "Axis Bank",
-          fee: "₹3,540.00 / yr",
+          fee: "₹3,540.00 (Close Oct '27 if not LTF)",
           openedDate: "16 Oct 2026",
           annivMonth: 10,
           annivDay: 16,
           tier: "Core",
           headlineRate: "5.0% Direct Airlines & TravelEDGE | 2.0% OTA & Offline POS",
-          caps: "Card Year: 16 Oct – 15 Oct. 1 EDGE Mile = 1 Air India Maharaja / Partner Mile. 8 Dom + 2 Intl lounges/qtr (₹0 spend rule).",
+          caps: "Card Year: 16 Oct – 15 Oct. 1 EDGE Mile = 1 Air India Maharaja / Partner Mile. Close before Oct 16, 2027 if not converted to LTF.",
           bestFor: [
             "Primary Visa POS Fallback wherever Diners Club (DCB/MB) is rejected (2% Air Miles)",
             "Small airline tickets (~₹2,000) booked directly on airline portals (5% miles, zero portal markup)",
             "Domestic OTA hotel overflow (Booking.com / MMT) with International Usage DISABLED (zero DCC)"
           ],
           avoidOn: [
-            "Electricity, Gas & Utility bills (0% exclusion)",
-            "International transactions (keep international usage disabled to avoid 3.5%+GST markup)"
+            "Paying ₹3,540 renewal in Year 2 (drain EDGE Miles and close before 16 Oct 2027 unless converted to LTF)",
+            "Electricity, Gas & Utility bills (0% exclusion)"
           ]
         },
         {
@@ -2163,7 +2417,31 @@
       ];
 
       // =========================================================================
-      // 3. STATE & CONSTANTS
+      // 3. BILL PAYMENTS & DUE TRACKER MASTER LIST (FROM YOUR SHEET + RULES)
+      // =========================================================================
+      // Statement Day is fixed per card; Due Date = Statement Date + 20 days (editable).
+      // Any saved due amount / PAID flag auto-resets to ₹0 once its Due Date passes!
+      const BILL_CARDS_MASTER = [
+        { id: 'bob-eterna', num: 1, provider: 'BOB', variant: 'Eterna', fee: 'LTF', stmtDay: 15, graceDays: 20, defaultDue: 0, defaultPaid: false },
+        { id: 'yes-kiwi', num: 2, provider: 'YES BANK', variant: 'Kiwi Neon', fee: '₹1,178.82', stmtDay: 16, graceDays: 20, defaultDue: 0, defaultPaid: false },
+        { id: 'amex-mrcc', num: 3, provider: 'AMEX', variant: 'MRCC', fee: '₹5,310.00', stmtDay: 18, graceDays: 20, defaultDue: 0, defaultPaid: false },
+        { id: 'slice-sfb', num: 4, provider: 'SLICE SFB', variant: 'Slice', fee: 'LTF', stmtDay: 21, graceDays: 20, defaultDue: 0, defaultPaid: false },
+        { id: 'idfc-wealth', num: 5, provider: 'IDFC FIRST', variant: 'Wealth', fee: 'LTF', stmtDay: 22, graceDays: 20, defaultDue: 0, defaultPaid: false },
+        { id: 'idfc-power', num: 6, provider: 'IDFC FIRST', variant: 'Power+', fee: '₹588.82', stmtDay: 19, graceDays: 20, defaultDue: 0, defaultPaid: false },
+        { id: 'axis-neo', num: 7, provider: 'AXIS BANK', variant: 'Neo', fee: 'LTF', stmtDay: 22, graceDays: 20, defaultDue: 0, defaultPaid: false },
+        { id: 'axis-horizon', num: 8, provider: 'AXIS BANK', variant: 'Horizon', fee: '₹3,540.00', stmtDay: 10, graceDays: 20, defaultDue: 0, defaultPaid: false },
+        { id: 'hdfc-swiggy', num: 9, provider: 'HDFC BANK', variant: 'Swiggy', fee: 'LTF', stmtDay: 19, graceDays: 20, defaultDue: 0, defaultPaid: false },
+        { id: 'hdfc-neu', num: 10, provider: 'HDFC BANK', variant: 'Tata Neu Infinity', fee: '₹1,768.82', stmtDay: 1, graceDays: 20, defaultDue: 0, defaultPaid: false },
+        { id: 'hdfc-dcb', num: 11, provider: 'HDFC BANK', variant: 'Diners Club Black', fee: 'LTF', stmtDay: 4, graceDays: 20, defaultDue: 0, defaultPaid: false },
+        { id: 'hdfc-mb', num: 12, provider: 'HDFC BANK', variant: 'Marriott Bonvoy', fee: '₹3,540.00', stmtDay: 22, graceDays: 20, defaultDue: 3590, defaultPaid: false },
+        { id: 'hsbc-live', num: 13, provider: 'HSBC', variant: 'Live+', fee: '₹1,178.82', stmtDay: 13, graceDays: 20, defaultDue: 0, defaultPaid: false },
+        { id: 'icici-sapphiro', num: 14, provider: 'ICICI BANK', variant: 'Sapphiro', fee: 'LTF', stmtDay: 8, graceDays: 20, defaultDue: 10471, defaultPaid: true },
+        { id: 'icici-apay', num: 15, provider: 'ICICI BANK', variant: 'Amazon Pay', fee: 'LTF', stmtDay: 11, graceDays: 20, defaultDue: 0, defaultPaid: false },
+        { id: 'indusind-legend', num: 16, provider: 'INDUSIND', variant: 'Legend (Spouse)', fee: 'LTF', stmtDay: 15, graceDays: 20, defaultDue: 0, defaultPaid: false }
+      ];
+
+      // =========================================================================
+      // 4. STATE & CONSTANTS
       // =========================================================================
       const CATEGORIES = [
         "All",
@@ -2189,19 +2467,171 @@
       let searchQuery = "";
       let activeCardTier = "ALL";
       let sortByUpcomingAnniv = false;
+      let activeBillFilter = "ALL";
+      let sortBillsByDue = false;
       let trackerState = Object.assign({}, DEFAULT_TRACKERS);
+      let billState = {};
 
       // =========================================================================
-      // 4. CSP-SAFE EVENT DELEGATION & INITIALIZATION
+      // 5. DATE & BILL CYCLE HELPERS
+      // =========================================================================
+      function getTodayZero() {
+        const d = new Date();
+        d.setHours(0, 0, 0, 0);
+        return d;
+      }
+
+      function toIsoDateStr(dateObj) {
+        const y = dateObj.getFullYear();
+        const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+        const d = String(dateObj.getDate()).padStart(2, '0');
+        return y + '-' + m + '-' + d;
+      }
+
+      function parseIsoDate(isoStr) {
+        if (!isoStr || typeof isoStr !== 'string') return null;
+        const parts = isoStr.split('-');
+        if (parts.length !== 3) return null;
+        const dt = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+        dt.setHours(0, 0, 0, 0);
+        return isNaN(dt.getTime()) ? null : dt;
+      }
+
+      function formatHumanDate(dateObj) {
+        if (!dateObj) return '—';
+        const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        return dateObj.getDate() + ' ' + months[dateObj.getMonth()] + ' ' + dateObj.getFullYear();
+      }
+
+      function formatShortStmtDate(dateObj) {
+        const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        return dateObj.getDate() + ' ' + months[dateObj.getMonth()];
+      }
+
+      function getOrdinalDay(n) {
+        const s = ["th", "st", "nd", "rd"];
+        const v = n % 100;
+        return n + (s[(v - 20) % 10] || s[v] || s[0]);
+      }
+
+      // Computes the active cycle's Statement Date and Default Due Date (+20 days)
+      // If today is past the most recent statement's +20d due date, advances to the upcoming statement cycle.
+      function computeCycleDates(stmtDay, graceDays) {
+        const today = getTodayZero();
+        const y = today.getFullYear();
+        const m = today.getMonth();
+
+        // Most recent statement date <= today
+        let lastStmt = new Date(y, m, stmtDay);
+        lastStmt.setHours(0, 0, 0, 0);
+        if (lastStmt > today) {
+          lastStmt = new Date(y, m - 1, stmtDay);
+          lastStmt.setHours(0, 0, 0, 0);
+        }
+
+        const lastDue = new Date(lastStmt);
+        lastDue.setDate(lastDue.getDate() + graceDays);
+        lastDue.setHours(0, 0, 0, 0);
+
+        // Next upcoming statement date strictly after lastStmt
+        const nextStmt = new Date(lastStmt.getFullYear(), lastStmt.getMonth() + 1, stmtDay);
+        nextStmt.setHours(0, 0, 0, 0);
+
+        if (today <= lastDue) {
+          return {
+            activeStmtDate: lastStmt,
+            defaultDueDate: lastDue,
+            nextStmtDate: nextStmt
+          };
+        } else {
+          const upcomingDue = new Date(nextStmt);
+          upcomingDue.setDate(upcomingDue.getDate() + graceDays);
+          upcomingDue.setHours(0, 0, 0, 0);
+          return {
+            activeStmtDate: nextStmt,
+            defaultDueDate: upcomingDue,
+            nextStmtDate: nextStmt
+          };
+        }
+      }
+
+      function loadBillState() {
+        const today = getTodayZero();
+        let saved = {};
+        try {
+          saved = JSON.parse(localStorage.getItem('cardspend_os_bills_v1')) || {};
+        } catch (e) {
+          saved = {};
+        }
+
+        let autoResetCount = 0;
+
+        BILL_CARDS_MASTER.forEach(function (card) {
+          const cycle = computeCycleDates(card.stmtDay, card.graceDays);
+          const defaultDueIso = toIsoDateStr(cycle.defaultDueDate);
+          const existing = saved[card.id];
+
+          if (existing) {
+            const savedDueObj = parseIsoDate(existing.dueDate);
+            // Auto-reset rule: if due date has crossed (today > savedDueObj), reset amount to 0 & paid to false, and roll due date forward!
+            if (savedDueObj && today > savedDueObj) {
+              if ((Number(existing.amount) || 0) > 0 || existing.paid) {
+                autoResetCount++;
+              }
+              billState[card.id] = {
+                amount: 0,
+                dueDate: defaultDueIso,
+                paid: false
+              };
+            } else {
+              billState[card.id] = {
+                amount: Math.max(0, Number(existing.amount) || 0),
+                dueDate: existing.dueDate || defaultDueIso,
+                paid: Boolean(existing.paid)
+              };
+            }
+          } else {
+            // Initial default state from user's sheet (if defaultDue > 0 and today <= defaultDueDate)
+            const initialDueObj = parseIsoDate(defaultDueIso);
+            const isExpired = initialDueObj && today > initialDueObj;
+            billState[card.id] = {
+              amount: isExpired ? 0 : card.defaultDue,
+              dueDate: defaultDueIso,
+              paid: isExpired ? false : card.defaultPaid
+            };
+          }
+        });
+
+        saveBillState();
+        if (autoResetCount > 0) {
+          setTimeout(function () {
+            showToast(autoResetCount + ' expired bill(s) auto-reset to ₹0 after Due Date passed.');
+          }, 500);
+        }
+      }
+
+      function saveBillState() {
+        try {
+          localStorage.setItem('cardspend_os_bills_v1', JSON.stringify(billState));
+        } catch (e) {}
+      }
+
+      // =========================================================================
+      // 6. CSP-SAFE EVENT DELEGATION & INITIALIZATION
       // =========================================================================
       document.addEventListener('DOMContentLoaded', function () {
         loadThemePreference();
+        loadBillState();
         renderCategoryPills();
         renderUseCases();
+        renderBillTracker();
         renderCardsExplorer();
         loadTrackerState();
         calculateSmartBuyCaps();
         runSpendSimulator();
+
+        const todayEl = document.getElementById('billTodayDateText');
+        if (todayEl) todayEl.textContent = 'Today: ' + formatHumanDate(getTodayZero());
 
         // Search input listener
         const searchInput = document.getElementById('globalSearchInput');
@@ -2211,11 +2641,51 @@
             const clearBtn = document.getElementById('clearSearchBtn');
             if (clearBtn) clearBtn.classList.toggle('hidden', searchQuery.length === 0);
 
-            if (searchQuery.length > 0 && document.getElementById('view-usecases').classList.contains('hidden')) {
-              switchTab('usecases');
-            }
             renderUseCases();
+            renderBillTracker();
             renderCardsExplorer();
+          });
+        }
+
+        // Bill table delegated input/change listeners
+        const billBody = document.getElementById('billTableBody');
+        if (billBody) {
+          billBody.addEventListener('change', function (e) {
+            const amtInput = e.target.closest('[data-bill-amt]');
+            if (amtInput) {
+              const id = amtInput.getAttribute('data-bill-amt');
+              const val = Math.max(0, parseFloat(amtInput.value) || 0);
+              if (billState[id]) {
+                billState[id].amount = val;
+                if (val === 0) billState[id].paid = false;
+                saveBillState();
+                renderBillTracker();
+                showToast('Saved ₹' + val.toLocaleString('en-IN') + ' due');
+              }
+              return;
+            }
+
+            const dateInput = e.target.closest('[data-bill-date]');
+            if (dateInput) {
+              const id = dateInput.getAttribute('data-bill-date');
+              const newIso = dateInput.value;
+              if (billState[id] && newIso) {
+                const today = getTodayZero();
+                const dt = parseIsoDate(newIso);
+                if (dt && today > dt) {
+                  // If user picks a past date, auto-reset per rule
+                  billState[id].amount = 0;
+                  billState[id].paid = false;
+                  billState[id].dueDate = newIso;
+                  showToast('Due date is in the past — auto-reset to ₹0.');
+                } else {
+                  billState[id].dueDate = newIso;
+                  showToast('Due date updated');
+                }
+                saveBillState();
+                renderBillTracker();
+              }
+            }
           });
         }
 
@@ -2248,6 +2718,16 @@
             activeCategory = catBtn.getAttribute('data-cat');
             renderCategoryPills();
             renderUseCases();
+            return;
+          }
+
+          const billFilterBtn = e.target.closest('[data-bill-filter]');
+          if (billFilterBtn) {
+            activeBillFilter = billFilterBtn.getAttribute('data-bill-filter');
+            document.querySelectorAll('[data-bill-filter]').forEach(function (b) {
+              b.classList.toggle('active', b === billFilterBtn);
+            });
+            renderBillTracker();
             return;
           }
 
@@ -2303,6 +2783,45 @@
                 : '<span>📅 Sort: Default</span>';
               actionEl.classList.toggle('btn-primary', sortByUpcomingAnniv);
               renderCardsExplorer();
+            } else if (action === 'toggle-bill-sort') {
+              sortBillsByDue = !sortBillsByDue;
+              actionEl.innerHTML = sortBillsByDue
+                ? '<span>📅 Sort: Urgent Due First</span>'
+                : '<span>📅 Sort: Sheet Order</span>';
+              actionEl.classList.toggle('btn-primary', sortBillsByDue);
+              renderBillTracker();
+            } else if (action === 'toggle-bill-paid') {
+              const id = actionEl.getAttribute('data-bill-id');
+              if (billState[id]) {
+                billState[id].paid = !billState[id].paid;
+                saveBillState();
+                renderBillTracker();
+                showToast(billState[id].paid ? 'Marked as PAID ✓' : 'Marked as UNPAID');
+              }
+            } else if (action === 'reset-single-bill') {
+              const id = actionEl.getAttribute('data-bill-id');
+              const card = BILL_CARDS_MASTER.find(function (c) { return c.id === id; });
+              if (billState[id] && card) {
+                const cycle = computeCycleDates(card.stmtDay, card.graceDays);
+                billState[id].amount = 0;
+                billState[id].paid = false;
+                billState[id].dueDate = toIsoDateStr(cycle.defaultDueDate);
+                saveBillState();
+                renderBillTracker();
+                showToast(card.provider + ' ' + card.variant + ' reset to ₹0');
+              }
+            } else if (action === 'reset-all-bills') {
+              BILL_CARDS_MASTER.forEach(function (card) {
+                const cycle = computeCycleDates(card.stmtDay, card.graceDays);
+                billState[card.id] = {
+                  amount: 0,
+                  dueDate: toIsoDateStr(cycle.defaultDueDate),
+                  paid: false
+                };
+              });
+              saveBillState();
+              renderBillTracker();
+              showToast('All 16 card bills reset to ₹0 & default due dates');
             } else if (action === 'toggle-mrcc-step') {
               const step = Number(actionEl.getAttribute('data-step'));
               trackerState.mrccTxns = (trackerState.mrccTxns === step) ? step - 1 : step;
@@ -2314,7 +2833,7 @@
               trackerState = Object.assign({}, DEFAULT_TRACKERS);
               syncTrackerInputsFromState();
               saveTrackerState();
-              showToast('All trackers reset to ₹0');
+              showToast('All cap trackers reset to ₹0');
             } else if (action === 'reset-smartbuy') {
               document.getElementById('spend10x').value = 0;
               document.getElementById('spend5x').value = 0;
@@ -2327,10 +2846,162 @@
       });
 
       // =========================================================================
-      // 5. NAVIGATION & THEME FUNCTIONS
+      // 7. BILL PAYMENTS & STATEMENT TRACKER RENDERER
+      // =========================================================================
+      function renderBillTracker() {
+        const tbody = document.getElementById('billTableBody');
+        if (!tbody) return;
+
+        const today = getTodayZero();
+        let unpaidTotal = 0;
+        let unpaidCount = 0;
+        let paidTotal = 0;
+        let paidCount = 0;
+        let urgentCard = null;
+        let urgentDays = Infinity;
+        let urgentDateObj = null;
+        let nextStmtCard = null;
+        let nextStmtDays = Infinity;
+        let nextStmtDateObj = null;
+
+        // First compute global KPIs across all 16 cards
+        BILL_CARDS_MASTER.forEach(function (card) {
+          const st = billState[card.id] || { amount: 0, dueDate: '', paid: false };
+          const amt = Number(st.amount) || 0;
+          const dueObj = parseIsoDate(st.dueDate);
+          const cycle = computeCycleDates(card.stmtDay, card.graceDays);
+
+          // Check next statement date
+          const daysToStmt = Math.round((cycle.nextStmtDate - today) / (1000 * 60 * 60 * 24));
+          if (daysToStmt >= 0 && daysToStmt < nextStmtDays) {
+            nextStmtDays = daysToStmt;
+            nextStmtCard = card.provider + ' ' + card.variant;
+            nextStmtDateObj = cycle.nextStmtDate;
+          }
+
+          if (amt > 0) {
+            if (st.paid) {
+              paidTotal += amt;
+              paidCount++;
+            } else {
+              unpaidTotal += amt;
+              unpaidCount++;
+              if (dueObj) {
+                const dLeft = Math.round((dueObj - today) / (1000 * 60 * 60 * 24));
+                if (dLeft < urgentDays) {
+                  urgentDays = dLeft;
+                  urgentCard = card.provider + ' ' + card.variant + ' (₹' + amt.toLocaleString('en-IN') + ')';
+                  urgentDateObj = dueObj;
+                }
+              }
+            }
+          }
+        });
+
+        // Update KPI cards & header badge
+        document.getElementById('kpiUnpaidTotal').textContent = '₹' + unpaidTotal.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        document.getElementById('kpiUnpaidCount').textContent = unpaidCount + ' card' + (unpaidCount === 1 ? '' : 's') + ' pending payment';
+
+        document.getElementById('kpiPaidTotal').textContent = '₹' + paidTotal.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        document.getElementById('kpiPaidCount').textContent = paidCount + ' bill' + (paidCount === 1 ? '' : 's') + ' settled this cycle';
+
+        document.getElementById('kpiNextDueCard').textContent = urgentCard || 'All Clear';
+        document.getElementById('kpiNextDueDate').textContent = urgentDateObj
+          ? ('Due ' + formatHumanDate(urgentDateObj) + (urgentDays === 0 ? ' (Today!)' : ' (in ' + urgentDays + 'd)'))
+          : 'Zero unpaid dues active';
+
+        document.getElementById('kpiNextStmtCard').textContent = nextStmtCard || '—';
+        document.getElementById('kpiNextStmtDate').textContent = nextStmtDateObj
+          ? (formatHumanDate(nextStmtDateObj) + (nextStmtDays === 0 ? ' (Today)' : ' (in ' + nextStmtDays + 'd)'))
+          : '—';
+
+        const navBadge = document.getElementById('unpaidNavBadge');
+        if (navBadge) {
+          navBadge.textContent = unpaidCount;
+          navBadge.classList.toggle('hidden', unpaidCount === 0);
+        }
+
+        // Filter & sort rows
+        let list = BILL_CARDS_MASTER.filter(function (card) {
+          const st = billState[card.id] || { amount: 0, paid: false };
+          const amt = Number(st.amount) || 0;
+          if (activeBillFilter === 'UNPAID' && !(amt > 0 && !st.paid)) return false;
+          if (activeBillFilter === 'PAID' && !(amt > 0 && st.paid)) return false;
+          if (activeBillFilter === 'NODUE' && amt > 0) return false;
+
+          if (!searchQuery) return true;
+          const statusStr = amt > 0 ? (st.paid ? 'paid' : 'unpaid due pending') : 'no due';
+          const text = (card.provider + ' ' + card.variant + ' ' + card.fee + ' ' + statusStr).toLowerCase();
+          return searchQuery.split(/\s+/).every(function (tok) { return text.indexOf(tok) !== -1; });
+        });
+
+        if (sortBillsByDue) {
+          list = list.slice().sort(function (a, b) {
+            const sa = billState[a.id] || { amount: 0, paid: false, dueDate: '9999-12-31' };
+            const sb = billState[b.id] || { amount: 0, paid: false, dueDate: '9999-12-31' };
+            const rankA = (sa.amount > 0 && !sa.paid) ? 0 : (sa.amount > 0 && sa.paid ? 1 : 2);
+            const rankB = (sb.amount > 0 && !sb.paid) ? 0 : (sb.amount > 0 && sb.paid ? 1 : 2);
+            if (rankA !== rankB) return rankA - rankB;
+            return String(sa.dueDate).localeCompare(String(sb.dueDate));
+          });
+        }
+
+        tbody.innerHTML = list.map(function (card) {
+          const st = billState[card.id] || { amount: 0, dueDate: '', paid: false };
+          const amt = Number(st.amount) || 0;
+          const cycle = computeCycleDates(card.stmtDay, card.graceDays);
+          const dueObj = parseIsoDate(st.dueDate);
+          const daysLeft = dueObj ? Math.round((dueObj - today) / (1000 * 60 * 60 * 24)) : null;
+
+          let rowClass = '';
+          let statusBadge = '<span class="status-pill status-nodue">No Due</span>';
+          if (amt > 0 && st.paid) {
+            rowClass = 'row-paid';
+            statusBadge = '<span class="status-pill status-paid">✓ PAID</span>';
+          } else if (amt > 0 && !st.paid) {
+            rowClass = 'row-unpaid';
+            const dayTag = daysLeft !== null ? (daysLeft === 0 ? ' • Today!' : ' • ' + daysLeft + 'd left') : '';
+            statusBadge = '<span class="status-pill status-unpaid">● UNPAID' + dayTag + '</span>';
+          }
+
+          return (
+            '<tr class="' + rowClass + '">' +
+              '<td style="color:var(--text-muted);font-weight:700;">' + card.num + '</td>' +
+              '<td>' +
+                '<div style="font-weight:800;color:var(--text-primary);">' + escapeHtml(card.provider) + ' <span style="color:var(--accent);">' + escapeHtml(card.variant) + '</span></div>' +
+                '<div style="font-size:0.68rem;color:var(--text-muted);">Fee: ' + escapeHtml(card.fee) + '</div>' +
+              '</td>' +
+              '<td><strong>' + getOrdinalDay(card.stmtDay) + '</strong> of month</td>' +
+              '<td>' +
+                '<div style="font-weight:700;">' + formatShortStmtDate(cycle.nextStmtDate) + '</div>' +
+                '<div style="font-size:0.68rem;color:var(--text-muted);">Active cycle: ' + formatShortStmtDate(cycle.activeStmtDate) + '</div>' +
+              '</td>' +
+              '<td>' +
+                '<input type="number" min="0" step="1" class="bill-input-amt" data-bill-amt="' + card.id + '" value="' + amt + '" aria-label="Due amount for ' + escapeHtml(card.variant) + '" />' +
+              '</td>' +
+              '<td>' +
+                '<input type="date" class="bill-input-date" data-bill-date="' + card.id + '" value="' + escapeHtml(st.dueDate) + '" aria-label="Due date for ' + escapeHtml(card.variant) + '" />' +
+                '<div style="font-size:0.66rem;color:var(--text-muted);margin-top:2px;">Default (+20d): ' + formatHumanDate(cycle.defaultDueDate) + '</div>' +
+              '</td>' +
+              '<td>' + statusBadge + '</td>' +
+              '<td>' +
+                '<div style="display:flex;align-items:center;gap:5px;">' +
+                  '<button type="button" class="btn-mini ' + (st.paid ? 'pay-toggle-paid' : 'pay-toggle-unpaid') + '" data-action="toggle-bill-paid" data-bill-id="' + card.id + '">' +
+                    (st.paid ? 'Paid ✓' : 'Mark Paid') +
+                  '</button>' +
+                  '<button type="button" class="btn-mini" data-action="reset-single-bill" data-bill-id="' + card.id + '" title="Reset amount to ₹0 & restore Stmt+20d due date">Reset</button>' +
+                '</div>' +
+              '</td>' +
+            '</tr>'
+          );
+        }).join('');
+      }
+
+      // =========================================================================
+      // 8. NAVIGATION & THEME FUNCTIONS
       // =========================================================================
       function switchTab(tabName) {
-        ['usecases', 'cards', 'calculator'].forEach(function (t) {
+        ['usecases', 'bills', 'cards', 'calculator'].forEach(function (t) {
           const view = document.getElementById('view-' + t);
           if (view) view.classList.toggle('hidden', t !== tabName);
         });
@@ -2375,11 +3046,12 @@
         const clearBtn = document.getElementById('clearSearchBtn');
         if (clearBtn) clearBtn.classList.add('hidden');
         renderUseCases();
+        renderBillTracker();
         renderCardsExplorer();
       }
 
       // =========================================================================
-      // 6. USE-CASE LOOKUP RENDERER
+      // 9. USE-CASE LOOKUP RENDERER
       // =========================================================================
       function renderCategoryPills() {
         const container = document.getElementById('categoryPills');
@@ -2479,11 +3151,10 @@
       }
 
       // =========================================================================
-      // 7. CARD EXPLORER RENDERER (WITH OPENING & ANNIVERSARY COUNTDOWN)
+      // 10. CARD EXPLORER RENDERER (WITH OPENING & ANNIVERSARY COUNTDOWN)
       // =========================================================================
       function getDaysUntilAnniversary(month, day) {
-        const today = new Date();
-        today.setHours(0, 0, 0, 0);
+        const today = getTodayZero();
         let nextAnniv = new Date(today.getFullYear(), month - 1, day);
         if (nextAnniv < today) {
           nextAnniv = new Date(today.getFullYear() + 1, month - 1, day);
@@ -2560,7 +3231,7 @@
       }
 
       // =========================================================================
-      // 8. PERSISTENT TRACKERS & SMARTBUY CAP CALCULATOR
+      // 11. PERSISTENT TRACKERS & SMARTBUY CAP CALCULATOR
       // =========================================================================
       function loadTrackerState() {
         try {
@@ -2628,7 +3299,6 @@
           waiverBadge.style.fontWeight = '400';
         }
 
-        // HSBC Live+
         const liveCb = Math.min(1000, Math.round(trackerState.liveMoSpend * 0.10));
         document.getElementById('liveMoLabel').textContent = '₹' + trackerState.liveMoSpend.toLocaleString('en-IN') + ' / ₹10,000 spend';
         document.getElementById('liveCbLabel').textContent = '₹' + liveCb.toLocaleString('en-IN') + ' / ₹1,000 CB';
@@ -2647,7 +3317,6 @@
           liveMsg.style.fontWeight = '400';
         }
 
-        // Marriott Bonvoy ₹6L
         const mbPct = Math.min(100, Math.round((trackerState.mbYrSpend / 600000) * 100));
         document.getElementById('mbYrLabel').textContent = '₹' + trackerState.mbYrSpend.toLocaleString('en-IN') + ' / ₹6,00,000';
         document.getElementById('mbPctLabel').textContent = mbPct + '%';
@@ -2694,7 +3363,7 @@
       }
 
       // =========================================================================
-      // 9. QUICK SPEND DECISION SIMULATOR
+      // 12. QUICK SPEND DECISION SIMULATOR
       // =========================================================================
       function runSpendSimulator() {
         const amount = Math.max(0, parseFloat(document.getElementById('simAmount').value) || 0);
@@ -2875,7 +3544,6 @@
             }
           ];
         } else {
-          // General Offline POS
           const dcbNet = amount * (1 / 30);
           const mbPts = Math.floor(amount / 150) * 2 + Math.round((amount / 600000) * 15000);
           const mbNet = mbPts * 0.75;
@@ -2931,7 +3599,7 @@
       }
 
       // =========================================================================
-      // 10. EXPORT, COPY & TOAST HELPERS
+      // 13. EXPORT, COPY & TOAST HELPERS
       // =========================================================================
       function getCleanHtmlSource() {
         return '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
